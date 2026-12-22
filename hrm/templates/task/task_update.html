@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage Tasks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'superadmin/admin_style.css' %}">
+
+   
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+
+
+{% if request.user.is_superuser or request.user.userprofile.role == 'SUPERADMIN' %}
+
+    {% include 'superadmin/sidebar.html' %}
+
+{% elif request.user.userprofile.role == 'PROJECT_MANAGER' %}
+
+    {% include 'project_manager/sidebar.html' %}
+
+{% elif request.user.userprofile.role == 'EMPLOYEE' %}
+
+    {% include 'employee/sidebar.html' %}
+
+{% endif %}
+
+
+<!-- Main Content -->
+<div class="main-content main">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+         <h1>Manage Tasks</h1>
+
+           <div class="admin-profile">
+                <div class="avatar">
+                    {{ request.user.username|slice:":2"|upper }}
+                </div>
+                <div class="admin-info">
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+                    <small>
+                        {{ request.user.userprofile.role|title }}
+                    </small>
+                </div>
+
+             </div>
+
+    </header>
+    <div class="topbar">
+
+        
+
+        {% if user.is_superuser or user.userprofile.role == 'SUPERADMIN' or user.userprofile.role == 'PROJECT_MANAGER' %}
+            <a href="{% url 'task_create' %}" class="btn create">
+                + Create Task
+            </a>
+        {% endif %}
+
+    </div>
+
+
+
+<div class="container">
+    <div class="content">
+    <h2>Update Task</h2>
+
+       <form method="POST">
+    {% csrf_token %}
+
+    <label>Task Title</label>
+    <input type="text"
+           name="title"
+           value="{{ task.title }}"
+           required>
+
+    <label>Description</label>
+    <textarea name="description">{{ task.description }}</textarea>
+
+    <label>Project</label>
+    <select name="project" required>
+        {% for project in projects %}
+            <option value="{{ project.id }}"
+                {% if task.project_id == project.id %}
+                    selected
+                {% endif %}>
+                {{ project.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <label>Status</label>
+    <select name="status">
+        <option value="PENDING"
+            {% if task.status == 'PENDING' %}selected{% endif %}>
+            Pending
+        </option>
+
+        <option value="IN_PROGRESS"
+            {% if task.status == 'IN_PROGRESS' %}selected{% endif %}>
+            In Progress
+        </option>
+
+        <option value="COMPLETED"
+            {% if task.status == 'COMPLETED' %}selected{% endif %}>
+            Completed
+        </option>
+    </select>
+
+    <button type="submit">Update Task</button>
+
+    <a href="{% url 'task_list' %}">Cancel</a>
+
+</form>
+
+
+    </div>
+</div>
+</div>
+
+</body>
+</html>

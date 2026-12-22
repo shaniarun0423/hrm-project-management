@@ -1,0 +1,45 @@
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+            <h2>ProjectFlow</h2>
+            <small>Project Manager</small>
+        </div>
+    </div>
+
+    <div class="nav-title">MAIN MENU</div>
+
+    <a href="{% url 'project_manager_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'project_manager_dashboard' %}active{% endif %}">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="{% url 'project_list' %}" class="nav-link {% if request.resolver_match.url_name == 'project_list' %}active{% endif %}">
+        <span class="nav-icon">▣</span>
+        <span>My Projects</span>
+    </a>
+
+    <a href="{% url 'task_list' %}" class="nav-link {% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">
+        <span class="nav-icon">☑</span>
+        <span>Manage Tasks</span>
+    </a>
+
+
+    <a href="{% url 'employee_list' %}" class="nav-link {% if request.resolver_match.url_name == 'employee_list' %}active{% endif %}">
+        <span class="nav-icon">♙</span>
+        Manage Employees
+    </a>
+    <div class="sidebar-bottom">
+        <div class="nav-title">ACCOUNT</div>
+
+        <form method="POST" action="{% url 'custom_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                <span class="nav-icon">⇥</span>
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+
+</aside>

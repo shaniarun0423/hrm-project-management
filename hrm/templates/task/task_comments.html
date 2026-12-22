@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage Tasks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'superadmin/admin_style.css' %}">
+
+   
+</head>
+<body>
+<!-- Sidebar -->
+
+    {% if request.user.is_superuser or request.user.userprofile.role == 'SUPERADMIN' %}
+        {% include 'superadmin/sidebar.html' %}
+    {% elif request.user.userprofile.role == 'PROJECT_MANAGER' %}
+        {% include 'project_manager/sidebar.html' %}
+    {% elif request.user.userprofile.role == 'EMPLOYEE' %}
+        {% include 'employee/sidebar.html' %}
+    {% endif %}
+
+<!-- Main Content -->
+<div class="main-content main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+         <h1>Manage Tasks</h1>
+           <div class="admin-profile">
+                <div class="avatar">
+                    {{ request.user.username|slice:":2"|upper }}
+                </div>
+                <div class="admin-info">
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+                    <small>
+                        {{ request.user.userprofile.role|title }}
+                    </small>
+                </div>
+             </div>
+    </header>
+    <div class="comments-container">
+        <!-- Page Heading -->
+        <div class="page-heading">
+            <div>
+                <h2>Task Discussion</h2>
+                <p>Communicate and track task progress</p>
+            </div>
+            <a href="{% url 'task_list' %}"
+            class="btn btn-outline-secondary">
+                ← Back to Tasks
+            </a>
+        </div>
+        <!-- Task Information -->
+        <div class="task-info-card">
+            <h4>Project: {{ task.project.name }}</h4>
+            <h3>Task: {{ task.title }}</h3>
+            <p class="task-description">
+                {{ task.description|default:"No description available." }}
+            </p>
+            <div class="task-meta">
+                <div class="meta-item">
+                    <strong>Task ID:</strong> #{{ task.id }}
+                </div>
+                <div class="meta-item">
+                    <strong>Status:</strong>
+                    <span class="status-badge">
+                        {{ task.status }}
+                    </span>
+                </div>
+                <div class="meta-item">
+                    <strong>Priority:</strong>
+                    {{ task.priority }}
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Add Comment -->
+        <div class="comment-form-card">
+            <h4 class="section-title">Write a Comment</h4>
+            <form method="POST">
+                {% csrf_token %}
+                <textarea
+                    name="comment"
+                    class="comment-textarea"
+                    placeholder="Share your progress, updates or feedback..."
+                    required></textarea>
+
+                {% if form.comment.errors %}
+                    <div class="text-danger mt-2">
+                        {{ form.comment.errors }}
+                    </div>
+                {% endif %}
+                <button type="submit" class="submit-comment">
+                    Send Comment →
+                </button>
+            </form>
+        </div>
+
+
+        <!-- Comment History -->
+        <div class="comments-card">
+
+            <h4 class="section-title">
+                Conversation History
+                <span style="color:#8a96a7;font-size:13px;">
+                    ({{ comments.count }})
+                </span>
+            </h4>
+
+            {% for item in comments %}
+
+                <div class="comment-item">
+
+                    <div class="comment-avatar">
+                        {{ item.user.username|first|upper }}
+                    </div>
+
+                    <div class="comment-content">
+
+                        <div class="comment-header">
+
+                            <span class="comment-user">
+                                {{ item.user.get_full_name|default:item.user.username }}
+                            </span>
+
+                            <span class="comment-date">
+                                {{ item.created_at|date:"d M Y, h:i A" }}
+                            </span>
+
+                        </div>
+
+                        <p class="comment-message">
+                            {{ item.comment|linebreaksbr }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-comments">
+                    <span>💬</span>
+                    <strong>No comments yet</strong>
+                    <p>Start the conversation by adding the first comment.</p>
+                </div>
+
+            {% endfor %}
+
+         </div>
+
+      </div>
+    </div>
+
+ </body>
+</html>

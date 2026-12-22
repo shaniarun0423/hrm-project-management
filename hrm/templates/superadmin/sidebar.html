@@ -1,0 +1,61 @@
+<!-- Sidebar -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">✦</div>
+
+        <div>
+            <h2>ProjectFlow</h2>
+            <small>Management System</small>
+        </div>
+    </div>
+
+    <div class="nav-title">MAIN MENU</div>
+
+    <a href="{% url 'superadmin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'superadmin_dashboard' %}active{% endif %}">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="{% url 'user_list' %}" class="nav-link {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">
+        <span class="nav-icon">♙</span>
+        <span>Manage Users</span>
+    </a>
+
+    <a href="{% url 'create_user' %}" class="nav-link {% if request.resolver_match.url_name == 'create_user' %}active{% endif %}" >
+        <span class="nav-icon">＋</span>
+        <span>Create User</span>
+    </a>
+    <a href="{% url 'project_list' %}" class="nav-link {% if request.resolver_match.url_name == 'project_list' %}active{% endif %}">
+        <span class="nav-icon">▣</span>
+        <span>Projects</span>
+    </a>
+
+    <a href="{% url 'task_list' %}" class="nav-link {% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">
+        <span class="nav-icon">☑</span>
+        <span>Tasks</span>
+    </a>
+
+    <!-- <a href="{% url 'activity_list' %}" class="nav-link {% if request.resolver_match.url_name == 'activity_list' %}active{% endif %}">
+        <span class="nav-icon">◷</span>
+        <span>Activities</span>
+    </a> -->
+    
+
+    <div class="sidebar-bottom">
+
+        <div class="nav-title">ACCOUNT</div>
+
+        <form method="POST" action="{% url 'custom_logout' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="logout-btn">
+                <span class="nav-icon">⇥</span>
+                <span>Logout</span>
+            </button>
+        </form>
+
+    </div>
+
+</aside>

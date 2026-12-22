@@ -1,0 +1,148 @@
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Projects | ProjectFlow</title>
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="{% static 'superadmin/admin_style.css' %}">
+
+</head>
+
+<body>
+
+
+{% if request.user.is_superuser or request.user.userprofile.role == 'SUPERADMIN' %}
+
+    {% include 'superadmin/sidebar.html' %}
+
+{% elif request.user.userprofile.role == 'PROJECT_MANAGER' %}
+
+    {% include 'project_manager/sidebar.html' %}
+
+{% elif request.user.userprofile.role == 'EMPLOYEE' %}
+
+    {% include 'employee/sidebar.html' %}
+
+{% endif %}
+<!-- ================= MAIN CONTENT ================= -->
+
+<div class="main-content main">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="page-heading">
+            <h1>Project Management</h1>
+            <p>View, manage and track all your projects.</p>
+        </div>
+
+
+        <div class="admin-profile">
+
+    <div class="avatar">
+        {{ request.user.username|slice:":2"|upper }}
+    </div>
+
+    <div class="admin-info">
+        <strong>
+            {{ request.user.get_full_name|default:request.user.username }}
+        </strong>
+
+        <small>
+            {{ request.user.userprofile.role|title }}
+        </small>
+    </div>
+
+       </div>
+
+    </header>
+
+    <!-- PAGE CONTENT -->
+
+    <main class="page-content">
+
+        
+        <div class="container">
+
+            <div class="header">
+
+                <div>
+                    <h2>All Projects</h2>
+                    <p>Manage your projects and assignments.</p>
+                </div>
+
+                <a href="{% url 'project_create' %}" class="btn create">
+                    + Create Project
+                </a>
+
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="table-wrapper">
+
+              
+
+
+<div class="container">
+
+    <h2>Create Employee</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>Username</label>
+            {{ form.username }}
+        </div>
+
+        <div class="form-group">
+            <label>First Name</label>
+            {{ form.first_name }}
+        </div>
+
+        <div class="form-group">
+            <label>Last Name</label>
+            {{ form.last_name }}
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            {{ form.email }}
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            {{ form.password }}
+        </div>
+
+        <button type="submit">
+            Create Employee
+        </button>
+
+    </form>
+
+</div>
+
+
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

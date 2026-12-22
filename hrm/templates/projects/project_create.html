@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Project | ProjectFlow</title>
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="{% static 'superadmin/admin_style.css' %}">
+
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+{% if request.user.is_superuser or request.user.userprofile.role == 'SUPERADMIN' %}
+
+    {% include 'superadmin/sidebar.html' %}
+
+{% elif request.user.userprofile.role == 'PROJECT_MANAGER' %}
+
+    {% include 'project_manager/sidebar.html' %}
+
+{% elif request.user.userprofile.role == 'EMPLOYEE' %}
+
+    {% include 'employee/sidebar.html' %}
+
+{% endif %}
+
+<!-- MAIN CONTENT -->
+
+<div class="main-content main">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="page-heading">
+            <h1>Create New Project</h1>
+            <p>Create and assign a new project to a Project Manager.</p>
+        </div>
+       <div class="admin-profile">
+
+    <div class="avatar">
+        {{ request.user.username|slice:":2"|upper }}
+    </div>
+
+    <div class="admin-info">
+        <strong>
+            {{ request.user.get_full_name|default:request.user.username }}
+        </strong>
+
+        <small>
+            {{ request.user.userprofile.role|title }}
+        </small>
+    </div>
+
+</div>
+
+    </header>
+
+    <!-- PAGE CONTENT -->
+
+    <main class="page-content">
+
+       
+
+        <div class="card">
+
+            <h2 class="card-title">Project Information</h2>
+
+            <p class="card-subtitle">
+                Enter the project details below.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label>Project Name *</label>
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Enter project name"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Description</label>
+                    <textarea
+                        name="description"
+                        placeholder="Enter project description..."
+                    ></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Project Manager</label>
+
+                    <select name="manager">
+                        <option value="">Select Project Manager</option>
+
+                        {% for manager in managers %}
+                            <option value="{{ manager.id }}">
+                                {{ manager.get_full_name|default:manager.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="row">
+
+                    <div class="field">
+                        <label>Start Date *</label>
+                        <input type="date" name="start_date" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Deadline *</label>
+                        <input type="date" name="deadline" required>
+                    </div>
+
+                </div>
+
+                <div class="field">
+                    <label>Status</label>
+
+                    <select name="status">
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="on_hold">On Hold</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn primary">
+                        + Create Project
+                    </button>
+
+                    <a href="{% url 'project_list' %}" class="btn secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

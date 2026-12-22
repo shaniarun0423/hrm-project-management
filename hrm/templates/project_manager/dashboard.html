@@ -1,0 +1,161 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Dashboard</title>
+
+       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'superadmin/admin_style.css' %}">
+   
+</head>
+
+<body>
+
+
+{% if request.user.is_superuser or request.user.userprofile.role == 'SUPERADMIN' %}
+
+    {% include 'superadmin/sidebar.html' %}
+
+{% elif request.user.userprofile.role == 'PROJECT_MANAGER' %}
+
+    {% include 'project_manager/sidebar.html' %}
+
+{% elif request.user.userprofile.role == 'EMPLOYEE' %}
+
+    {% include 'employee/sidebar.html' %}
+
+{% endif %}
+
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Project Manager Dashboard</h1>
+            <p>Manage your projects and team activities</p>
+        </div>
+
+        <div class="admin-profile">
+
+                <div class="avatar">
+                    {{ request.user.username|slice:":2"|upper }}
+                </div>
+
+                <div class="admin-info">
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+
+                    <small>
+                        {{ request.user.userprofile.role|title }}
+                    </small>
+                </div>
+
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="welcome">
+        <div>
+            <h2>
+                Welcome back,
+                {{ request.user.first_name|default:request.user.username }} 👋
+            </h2>
+            <p>
+                Manage your projects, assign tasks and monitor your team's progress.
+            </p>
+        </div>
+        <div class="welcome-icon">📊</div>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <small>My Projects</small>
+                <div class="stat-icon purple">📁</div>
+            </div>
+            <h3>{{ total_projects|default:0 }}</h3>
+            <p>Assigned projects</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <small>Total Tasks</small>
+                <div class="stat-icon blue">☑</div>
+            </div>
+            <h3>{{ total_tasks|default:0 }}</h3>
+            <p>Tasks in my projects</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <small>Pending Tasks</small>
+                <div class="stat-icon orange">◷</div>
+            </div>
+            <h3>{{ pending_tasks|default:0 }}</h3>
+            <p>Tasks awaiting completion</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <small>Completed Tasks</small>
+                <div class="stat-icon green">✓</div>
+            </div>
+            <h3>{{ completed_tasks|default:0 }}</h3>
+            <p>Successfully completed</p>
+        </div>
+
+    </section>
+
+<section class="content-grid">
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Quick Actions</h3>
+        </div>
+
+        <div class="actions">
+
+            <a href="{% url 'project_create' %}" class="action">
+                <div class="action-icon">📁</div>
+                <h4>Create Project</h4>
+                <p>Create a new project</p>
+            </a>
+
+            <a href="{% url 'task_create' %}" class="action">
+                <div class="action-icon">➕</div>
+                <h4>Assign Task</h4>
+                <p>Assign work to employees</p>
+            </a>
+
+            <a href="{% url 'project_list' %}" class="action">
+                <div class="action-icon">📊</div>
+                <h4>View Projects</h4>
+                <p>Monitor project progress</p>
+            </a>
+
+            <a href="{% url 'task_list' %}" class="action">
+                <div class="action-icon">📋</div>
+                <h4>Review Tasks</h4>
+                <p>Check employee submissions</p>
+            </a>
+
+        </div>
+    </div>
+</section>
+
+</main>
+
+</body>
+
+</html>
